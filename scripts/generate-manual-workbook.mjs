@@ -59,6 +59,67 @@ addSheet('Petunjuk', [
   ['Rumus preferensi', 'D+ dan D− adalah jarak Euclidean ke solusi ideal; V_i = D−/(D+ + D−). Ranking V terbesar ke terkecil.'],
 ], [29, 120]);
 
+addSheet('Cara Kerja Excel', [
+  ['CARA KERJA PERHITUNGAN AHP–TOPSIS DI EXCEL'],
+  ['Tahap', 'Tujuan', 'Rumus', 'Alamat/formula Excel'],
+  ['1. Matriks AHP', 'Memasukkan perbandingan antar kriteria', 'Aij > 1 berarti kriteria i lebih penting; Aji = 1/Aij', 'Sheet AHP, sel B4:E7'],
+  ['2. Jumlah kolom', 'Menjumlahkan setiap kolom matriks AHP', 'Σ_i a_ij', 'AHP!B8:E8'],
+  ['3. Normalisasi AHP', 'Mengubah matriks menjadi skala sebanding', 'n_ij = a_ij / Σ_i a_ij', 'AHP!G4:J7'],
+  ['4. Bobot AHP', 'Mengambil rata-rata setiap baris normalisasi', 'w_j = (Σ_i n_ij)/n', 'AHP!K4:K7'],
+  ['5. Lambda maks', 'Menguji konsistensi matriks', 'λ_maks = Σ_j (jumlah kolom_j × bobot_j)', 'AHP!B10'],
+  ['6. CI', 'Mengukur penyimpangan konsistensi', 'CI = (λ_maks − n)/(n−1)', 'AHP!B11'],
+  ['7. CR', 'Merujuk konsistensi terhadap RI', 'CR = CI/RI', 'AHP!B13'],
+  ['8. Matriks keputusan', 'Menyalin nilai 4 kriteria setiap alternatif', 'X = [IPK, Penghasilan, Prestasi, Tanggungan]', 'TOPSIS!B2:E21'],
+  ['9. Normalisasi TOPSIS', 'Menyamakan skala antar kriteria', 'r_ij = x_ij / SQRT(Σ_i x_ij^2)', 'TOPSIS!F2:I21'],
+  ['10. Normalisasi terbobot', 'Menerapkan bobot AHP pada hasil normalisasi', 'y_ij = w_j × r_ij', 'TOPSIS!J2:M21'],
+  ['11. Solusi ideal', 'Menentukan nilai terbaik dan terburuk', 'Benefit: +/− = maks/min; Cost: +/− = min/maks', 'TOPSIS!J23:M24'],
+  ['12. Jarak D+', 'Mengukur jarak alternatif ke solusi ideal positif', 'D+i = SQRT(Σ_j(y_ij−A+j)^2)', 'TOPSIS!N2:N21'],
+  ['13. Jarak D−', 'Mengukur jarak alternatif ke solusi ideal negatif', 'D−i = SQRT(Σ_j(y_ij−A−j)^2)', 'TOPSIS!O2:O21'],
+  ['14. Nilai preferensi', 'Menghitung kedekatan terhadap solusi ideal', 'V_i = D−i/(D+i+D−i)', 'TOPSIS!P2:P21'],
+  ['15. Ranking', 'Mengurutkan nilai preferensi paling besar', 'Ranking 1 = nilai V terbesar', 'TOPSIS!Q2:Q21'],
+  ['Contoh formula', 'Matriks keputusan Kurnia pada baris IPK', '=Data!C12', 'TOPSIS!B12 dapat diperbarui otomatis'],
+  ['Contoh formula', 'Normalisasi TOPSIS pada TOPSIS!F12', '=B12/SQRT(SUMSQ(B$2:B$21))', 'B adalah kolom IPK'],
+  ['Contoh formula', 'Nilai terbobot pada TOPSIS!J12', '=F12*AHP!$K$4', 'AHP!K4 adalah bobot IPK'],
+  ['Contoh formula', 'Jarak D+ pada TOPSIS!N12', '=SQRT(SUMXMY2(J12:M12,$J$23:$M$23))', 'Jarak ke ideal positif'],
+  ['Contoh formula', 'Jarak D− pada TOPSIS!O12', '=SQRT(SUMXMY2(J12:M12,$J$24:$M$24))', 'Jarak ke ideal negatif'],
+  ['Contoh formula', 'Nilai preferensi pada TOPSIS!P12', '=O12/(N12+O12)', 'Nilai mendekati 1 lebih baik'],
+  ['Contoh formula', 'Ranking pada TOPSIS!Q12', '=RANK.EQ(P12,$P$2:$P$21,0)', 'Nilai terbesar mendapat rank 1'],
+], [24, 36, 48, 46]);
+
+const sample = results.find(row => row.nama === 'Citra');
+const sampleX = [sample.ipk, sample.penghasilan, sample.prestasi, sample.tanggungan];
+const sampleR = normalizedDecision.find((_, i) => data[i].nama === 'Citra');
+const sampleY = weighted.find((_, i) => data[i].nama === 'Citra');
+addSheet('Contoh Manual Citra', [
+  ['CONTOH PERHITUNGAN MANUAL — CITRA'],
+  ['Tujuan', 'Menunjukkan satu alternatif secara lengkap agar langkah dapat diperiksa kembali.'],
+  [],
+  ['A. BOBOT AHP'],
+  ['C1 IPK', 'C2 Penghasilan', 'C3 Prestasi', 'C4 Tanggungan', 'Status'],
+  [weights[0].toFixed(6), weights[1].toFixed(6), weights[2].toFixed(6), weights[3].toFixed(6), cr < 0.1 ? 'AHP konsisten' : 'AHP perlu ditinjau'],
+  ['Lambda maks', lambda.toFixed(6), 'CI', ci.toFixed(6), 'CR', cr.toFixed(6)],
+  [],
+  ['B. NILAI ALTERNATIF CITRA'],
+  ['Kriteria', 'Nilai X', 'Jenis', 'Normalisasi R', 'Bobot W', 'Nilai Terbobot Y'],
+  ['C1 IPK', sampleX[0].toFixed(2), 'Benefit', sampleR[0].toFixed(6), weights[0].toFixed(6), sampleY[0].toFixed(6)],
+  ['C2 Penghasilan', sampleX[1].toFixed(2), 'Cost', sampleR[1].toFixed(6), weights[1].toFixed(6), sampleY[1].toFixed(6)],
+  ['C3 Prestasi', sampleX[2].toFixed(0), 'Benefit', sampleR[2].toFixed(6), weights[2].toFixed(6), sampleY[2].toFixed(6)],
+  ['C4 Tanggungan', sampleX[3].toFixed(0), 'Benefit', sampleR[3].toFixed(6), weights[3].toFixed(6), sampleY[3].toFixed(6)],
+  [],
+  ['C. SOLUSI IDEAL POSITIF A+ DAN NEGATIF A−'],
+  ['Kriteria', 'A+', 'A−', 'Makna'],
+  ['C1 IPK', idealPositive[0].toFixed(6), idealNegative[0].toFixed(6), 'Benefit: A+ terbesar, A− terkecil'],
+  ['C2 Penghasilan', idealPositive[1].toFixed(6), idealNegative[1].toFixed(6), 'Cost: A+ terkecil, A− terbesar'],
+  ['C3 Prestasi', idealPositive[2].toFixed(6), idealNegative[2].toFixed(6), 'Benefit: A+ terbesar, A− terkecil'],
+  ['C4 Tanggungan', idealPositive[3].toFixed(6), idealNegative[3].toFixed(6), 'Benefit: A+ terbesar, A− terkecil'],
+  [],
+  ['D. JARAK DAN NILAI PREFERENSI'],
+  ['D+ Citra', sample.dp.toFixed(6), 'D− Citra', sample.dm.toFixed(6)],
+  ['V Citra', sample.v.toFixed(6), 'Ranking', sample.rank],
+  ['Perhitungan', `V = ${sample.dm.toFixed(6)} / (${sample.dp.toFixed(6)} + ${sample.dm.toFixed(6)}) = ${sample.v.toFixed(6)}`, '', ''],
+  ['Kesimpulan', `Citra memperoleh ranking ${sample.rank}. Nilai mendekati 1 berarti alternatif lebih dekat dengan solusi ideal positif dan lebih jauh dari solusi ideal negatif.`, '', ''],
+], [24, 18, 18, 18, 18, 18]);
+
 const dataRows = [['ID', 'Nama', 'IPK', 'Penghasilan Ortu (Juta)', 'Prestasi (0–100)', 'Tanggungan (Orang)', 'Nilai Fuzzy (pembanding)', 'Kategori (pembanding)']];
 for (const row of data) dataRows.push([row.id, row.nama, row.ipk, row.penghasilan, row.prestasi, row.tanggungan, row.nilaiFuzzy, row.kategori]);
 const dataSheet = addSheet('Data', dataRows, [8, 18, 12, 24, 20, 22, 24, 22]);
@@ -144,6 +205,23 @@ for (let i = 0; i < categories.length; i++) {
   const average = members.reduce((sum, row) => sum + row.v, 0) / members.length;
   putFormula(validationSheet, `B${i + 2}`, `=COUNTIF(Data!$H$2:$H$21,A${i + 2})`, members.length);
   putFormula(validationSheet, `C${i + 2}`, `=AVERAGEIF(Data!$H$2:$H$21,A${i + 2},TOPSIS!$P$2:$P$21)`, average);
+}
+
+workbook.Sheets['Cara Kerja Excel']['!freeze'] = { xSplit: 0, ySplit: 2 };
+workbook.Sheets['Contoh Manual Citra']['!freeze'] = { xSplit: 0, ySplit: 3 };
+workbook.Sheets['Petunjuk']['!freeze'] = { xSplit: 0, ySplit: 1 };
+
+for (let r = 4; r <= 7; r++) {
+  for (let c = 6; c <= 10; c++) {
+    const address = XLSX.utils.encode_cell({ r: r - 1, c: c - 1 });
+    if (ahpSheet[address]) ahpSheet[address].z = '0.000000';
+  }
+}
+for (let r = 2; r <= 25; r++) {
+  for (let c = 5; c <= 16; c++) {
+    const address = XLSX.utils.encode_cell({ r: r - 1, c: c - 1 });
+    if (topsisSheet[address]) topsisSheet[address].z = '0.000000';
+  }
 }
 
 for (const sheet of workbook.SheetNames.map(name => workbook.Sheets[name])) {
