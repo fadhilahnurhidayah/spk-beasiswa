@@ -6,8 +6,8 @@ const DEFAULT_USERS = [
   {
     id: 'u-admin',
     nama: 'Fadhilah Nurhidayah',
-    email: 'admin@spk.ac.id',
-    password: 'admin123',
+    email: 'fadhilahnurhidayah48@gmail.com',
+    password: '123456',
     role: 'admin',
   },
   {
@@ -29,7 +29,12 @@ export function AuthProvider({ children }) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
           return parsed.map(account => account.id === 'u-admin'
-            ? { ...account, nama: 'Fadhilah Nurhidayah' }
+            ? {
+                ...account,
+                nama: 'Fadhilah Nurhidayah',
+                email: 'fadhilahnurhidayah48@gmail.com',
+                password: '123456',
+              }
             : account);
         }
       }
@@ -45,7 +50,11 @@ export function AuthProvider({ children }) {
       if (!saved) return null;
       const session = JSON.parse(saved);
       return session?.id === 'u-admin'
-        ? { ...session, nama: 'Fadhilah Nurhidayah' }
+        ? {
+            ...session,
+            nama: 'Fadhilah Nurhidayah',
+            email: 'fadhilahnurhidayah48@gmail.com',
+          }
         : session;
     } catch {
       return null;
