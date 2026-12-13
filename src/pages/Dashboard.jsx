@@ -14,7 +14,6 @@ export default function Dashboard() {
     data: dataset,
     hasilTOPSIS,
     hasilAHP,
-    hasilValidasi,
     targetPenerima,
     tambahMahasiswa,
     updateMahasiswa,
@@ -225,7 +224,6 @@ export default function Dashboard() {
           <StatCard title="Bobot IPK" value={hasilAHP.bobot[0].toFixed(4)} sub="Kriteria utama" color="purple" />
           <StatCard title="CR (AHP)" value={hasilAHP.CR.toFixed(4)} sub={hasilAHP.konsisten ? '✓ Konsisten' : '✗ Tidak Konsisten'} color="green" />
           <StatCard title="Peringkat 1" value={hasilUrut[0]?.nama} sub={`V = ${hasilUrut[0]?.v.toFixed(4)}`} color="amber" />
-          <StatCard title="Korelasi Fuzzy" value={hasilValidasi.korelasi.toFixed(4)} sub="V vs Fuzzy" color="red" />
         </>}
         {isMahasiswa && <StatCard title="Jumlah Kriteria" value={4} sub="aspek penilaian" color="indigo" />}
       </div>
