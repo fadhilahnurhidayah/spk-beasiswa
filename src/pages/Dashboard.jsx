@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { useSPK } from '../context/SPKContext';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
@@ -9,15 +10,92 @@ import {
 } from 'recharts';
 
 export default function Dashboard() {
-  const { data: dataset, hasilTOPSIS, hasilAHP, hasilValidasi, targetPenerima } = useSPK();
+  const {
+    data: dataset,
+    hasilTOPSIS,
+    hasilAHP,
+    hasilValidasi,
+    targetPenerima,
+    tambahMahasiswa,
+    updateMahasiswa,
+  } = useSPK();
   const { isDark } = useTheme();
-  const { user, isMahasiswa } = useAuth();
+  const { user, isMahasiswa, updateMahasiswaId } = useAuth();
   const { hasilUrut } = hasilTOPSIS;
   const top5 = hasilUrut.slice(0, 5);
+
+  const myData = isMahasiswa
+    ? dataset.find(d => d.id === user?.mahasiswaId || d.nama.toLowerCase() === user?.nama?.toLowerCase())
+    : null;
 
   const myResult = isMahasiswa
     ? hasilUrut.find(h => h.id === user?.mahasiswaId || h.nama.toLowerCase() === user?.nama?.toLowerCase())
     : null;
+
+  const [criteriaForm, setCriteriaForm] = useState({
+    ipk: '',
+    penghasilan: '',
+    prestasi: '',
+    tanggungan: '',
+  });
+  const [criteriaMsg, setCriteriaMsg] = useState(null);
+
+  useEffect(() => {
+    if (myData) {
+      setCriteriaForm({
+        ipk: String(myData.ipk),
+        penghasilan: String(myData.penghasilan),
+        prestasi: String(myData.prestasi),
+        tanggungan: String(myData.tanggungan),
+      });
+    }
+  }, [myData?.id]);
+
+  const handleCriteriaSubmit = (e) => {
+    e.preventDefault();
+    const values = {
+      ipk: Number(criteriaForm.ipk),
+      penghasilan: Number(criteriaForm.penghasilan),
+      prestasi: Number(criteriaForm.prestasi),
+      tanggungan: Number(criteriaForm.tanggungan),
+    };
+
+    if (
+      !Number.isFinite(values.ipk) || values.ipk < 0 || values.ipk > 4 ||
+      !Number.isFinite(values.penghasilan) || values.penghasilan < 0.1 ||
+      !Number.isFinite(values.prestasi) || values.prestasi < 0 || values.prestasi > 100 ||
+      !Number.isInteger(values.tanggungan) || values.tanggungan < 1
+    ) {
+      setCriteriaMsg({ type: 'err', text: 'Periksa nilai IPK, penghasilan, prestasi, dan tanggungan.' });
+      return;
+    }
+
+    const kategori =
+      values.ipk >= 3.5 && values.penghasilan <= 4
+        ? 'LAYAK'
+        : values.ipk >= 3.0
+          ? 'DIPERTIMBANGKAN'
+          : 'TIDAK LAYAK';
+
+    if (myData) {
+      updateMahasiswa(myData.id, {
+        nama: user?.nama || myData.nama,
+        ...values,
+        nilaiFuzzy: myData.nilaiFuzzy || 0,
+        kategori,
+      });
+      setCriteriaMsg({ type: 'ok', text: 'Data kriteria berhasil diperbarui.' });
+    } else {
+      const newId = tambahMahasiswa({
+        nama: user?.nama || 'Mahasiswa',
+        ...values,
+        nilaiFuzzy: 0,
+        kategori,
+      });
+      updateMahasiswaId(newId);
+      setCriteriaMsg({ type: 'ok', text: 'Data kriteria berhasil disimpan.' });
+    }
+  };
 
   // Statistik dataset
   const jmlLayak  = dataset.filter(d => d.kategori === 'LAYAK').length;
@@ -47,6 +125,61 @@ export default function Dashboard() {
             : 'Sistem Pendukung Keputusan Seleksi Penerima Beasiswa'}
         </p>
       </div>
+
+      {isMahasiswa && (
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
+          <div className="mb-4">
+            <h2 className="font-semibold text-slate-800 dark:text-slate-100">
+              {myData ? 'Edit Data Pengajuan Beasiswa' : 'Lengkapi Data Pengajuan Beasiswa'}
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              Isi kriteria berikut setelah login untuk mengikuti proses perankingan.
+            </p>
+          </div>
+
+          {criteriaMsg && (
+            <div className={`mb-4 p-3 rounded-lg text-sm border ${
+              criteriaMsg.type === 'ok'
+                ? 'bg-emerald-50 border-emerald-300 text-emerald-800 dark:bg-emerald-950/50 dark:border-emerald-800 dark:text-emerald-300'
+                : 'bg-red-50 border-red-300 text-red-800 dark:bg-red-950/50 dark:border-red-800 dark:text-red-300'
+            }`}>
+              {criteriaMsg.text}
+            </div>
+          )}
+
+          <form onSubmit={handleCriteriaSubmit} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">IPK (0–4)</label>
+              <input type="number" step="0.01" min="0" max="4" required value={criteriaForm.ipk}
+                onChange={e => setCriteriaForm(prev => ({ ...prev, ipk: e.target.value }))}
+                className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Penghasilan (Juta)</label>
+              <input type="number" step="0.1" min="0.1" required value={criteriaForm.penghasilan}
+                onChange={e => setCriteriaForm(prev => ({ ...prev, penghasilan: e.target.value }))}
+                className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Prestasi (0–100)</label>
+              <input type="number" min="0" max="100" required value={criteriaForm.prestasi}
+                onChange={e => setCriteriaForm(prev => ({ ...prev, prestasi: e.target.value }))}
+                className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Tanggungan</label>
+              <input type="number" min="1" required value={criteriaForm.tanggungan}
+                onChange={e => setCriteriaForm(prev => ({ ...prev, tanggungan: e.target.value }))}
+                className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+            </div>
+            <div className="flex items-end">
+              <button type="submit" className="w-full px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition">
+                {myData ? 'Simpan Perubahan' : 'Simpan Data'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       {/* Ringkasan Pribadi Mahasiswa */}
       {isMahasiswa && myResult && (

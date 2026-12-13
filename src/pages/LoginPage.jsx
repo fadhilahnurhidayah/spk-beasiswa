@@ -7,8 +7,6 @@ import {
   EyeOff,
   Sun,
   Moon,
-  ShieldCheck,
-  User,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -32,12 +30,6 @@ export default function LoginPage() {
       return;
     }
     navigate('/dashboard');
-  };
-
-  const fillDemo = (demoEmail, demoPass) => {
-    setEmail(demoEmail);
-    setPassword(demoPass);
-    setError('');
   };
 
   return (
@@ -127,31 +119,6 @@ export default function LoginPage() {
             <span>Masuk Aplikasi</span>
           </button>
         </form>
-
-        {/* Quick Demo Accounts */}
-        <div className="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2.5 text-center">
-            Akun Demo (Klik untuk isi otomatis)
-          </p>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => fillDemo('admin@spk.ac.id', 'admin123')}
-              className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-950/70 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-xs font-semibold transition cursor-pointer"
-            >
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Admin</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => fillDemo('andi@mhs.ac.id', 'mhs123')}
-              className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-950/70 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-semibold transition cursor-pointer"
-            >
-              <User className="w-3.5 h-3.5" />
-              <span>Mahasiswa</span>
-            </button>
-          </div>
-        </div>
 
         <p className="text-center text-xs text-slate-500 dark:text-slate-400 mt-5">
           Belum punya akun mahasiswa?{' '}

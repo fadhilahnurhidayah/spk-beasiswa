@@ -115,6 +115,13 @@ export function AuthProvider({ children }) {
     setUser(null);
   };
 
+  const updateMahasiswaId = (mahasiswaId) => {
+    setUser(prev => prev ? { ...prev, mahasiswaId } : prev);
+    setUsers(prev => prev.map(account =>
+      account.id === user?.id ? { ...account, mahasiswaId } : account
+    ));
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -125,6 +132,7 @@ export function AuthProvider({ children }) {
         login,
         register,
         logout,
+        updateMahasiswaId,
       }}
     >
       {children}

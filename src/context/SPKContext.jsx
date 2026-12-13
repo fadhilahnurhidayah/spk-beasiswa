@@ -73,13 +73,12 @@ export function SPKProvider({ children }) {
 
   // CRUD Data Mahasiswa
   const tambahMahasiswa = (mhs) => {
-    let createdId = 1;
+    const nextId = data.length > 0 ? Math.max(...data.map(d => d.id)) + 1 : 1;
     setData(prev => {
-      const nextId = prev.length > 0 ? Math.max(...prev.map(d => d.id)) + 1 : 1;
-      createdId = nextId;
-      return [...prev, { ...mhs, id: nextId }];
+      const currentNextId = prev.length > 0 ? Math.max(...prev.map(d => d.id)) + 1 : 1;
+      return [...prev, { ...mhs, id: currentNextId }];
     });
-    return createdId;
+    return nextId;
   };
 
   const hapusMahasiswa = (id) => {

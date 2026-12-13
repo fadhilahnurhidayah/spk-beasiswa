@@ -9,13 +9,11 @@ import {
   EyeOff,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { useSPK } from '../context/SPKContext';
 import { useTheme } from '../context/ThemeContext';
 import { ConfirmDialog } from '../components/ui';
 
 export default function RegisterPage() {
   const { register } = useAuth();
-  const { tambahMahasiswa } = useSPK();
   const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
@@ -27,10 +25,6 @@ export default function RegisterPage() {
     nim: '',
     email: '',
     password: '',
-    ipk: '',
-    penghasilan: '',
-    prestasi: '',
-    tanggungan: '',
   });
 
   const handleSubmit = (e) => {
@@ -42,40 +36,16 @@ export default function RegisterPage() {
       return;
     }
 
-    const ipkVal = parseFloat(form.ipk) || 0;
-    const penghasilanVal = parseFloat(form.penghasilan) || 1;
-    const prestasiVal = parseFloat(form.prestasi) || 0;
-    const tanggunganVal = parseInt(form.tanggungan, 10) || 1;
-
-    // Tentukan kategori awal sederhana berdasarkan IPK & penghasilan
-    const kategori =
-      ipkVal >= 3.5 && penghasilanVal <= 4
-        ? 'LAYAK'
-        : ipkVal >= 3.0
-          ? 'DIPERTIMBANGKAN'
-          : 'TIDAK LAYAK';
-
     setConfirmation({
       title: 'Konfirmasi pendaftaran',
-      message: `Data ${form.nama.trim()} akan disimpan dan digunakan dalam proses seleksi. Lanjutkan pendaftaran?`,
+      message: `Akun ${form.nama.trim()} akan dibuat. Data kriteria beasiswa dapat diisi setelah Anda masuk. Lanjutkan pendaftaran?`,
       confirmText: 'Ya, daftar',
       onConfirm: () => {
-        const mhsId = tambahMahasiswa({
-          nama: form.nama.trim(),
-          ipk: ipkVal,
-          penghasilan: penghasilanVal,
-          prestasi: prestasiVal,
-          tanggungan: tanggunganVal,
-          nilaiFuzzy: 0,
-          kategori,
-        });
-
         const res = register({
           nama: form.nama,
           nim: form.nim,
           email: form.email,
           password: form.password,
-          mahasiswaId: mhsId,
         });
 
         if (!res.ok) {
@@ -197,80 +167,12 @@ export default function RegisterPage() {
             </div>
           </div>
 
-          <div className="pt-2 border-t border-slate-200 dark:border-slate-800">
-            <p className="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-3">
-              Data Kriteria Pengajuan Beasiswa
-            </p>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div>
-                <label className="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">
-                  IPK (0–4) *
-                </label>
-                <input
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  max="4"
-                  required
-                  placeholder="3.75"
-                  value={form.ipk}
-                  onChange={e => setForm({ ...form, ipk: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">
-                  Penghasilan (Jt) *
-                </label>
-                <input
-                  type="number"
-                  step="0.1"
-                  min="0.1"
-                  required
-                  placeholder="2.5"
-                  value={form.penghasilan}
-                  onChange={e => setForm({ ...form, penghasilan: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">
-                  Prestasi (0–100) *
-                </label>
-                <input
-                  type="number"
-                  min="0"
-                  max="100"
-                  required
-                  placeholder="85"
-                  value={form.prestasi}
-                  onChange={e => setForm({ ...form, prestasi: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">
-                  Tanggungan *
-                </label>
-                <input
-                  type="number"
-                  min="1"
-                  required
-                  placeholder="3"
-                  value={form.tanggungan}
-                  onChange={e => setForm({ ...form, tanggungan: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-            </div>
-          </div>
-
           <button
             type="submit"
             className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-md shadow-blue-600/20 transition cursor-pointer"
           >
             <UserPlus className="w-4 h-4" />
-            <span>Daftar & Lihat Status Seleksi</span>
+            <span>Daftar Akun Mahasiswa</span>
           </button>
         </form>
 
