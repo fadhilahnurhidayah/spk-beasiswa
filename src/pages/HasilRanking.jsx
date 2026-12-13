@@ -42,6 +42,80 @@ export default function HasilRanking() {
     rank:   t.rank,
   }));
 
+  if (isMahasiswa) {
+    const myResult = topUrut.find(
+      item => item.id === user?.mahasiswaId ||
+        item.nama.toLowerCase() === user?.nama?.toLowerCase()
+    );
+
+    return (
+      <div className="p-6 space-y-6">
+        <SectionHeader
+          title="Hasil Seleksi Saya"
+          sub="Informasi hasil seleksi untuk akun mahasiswa Anda"
+        />
+
+        {!myResult ? (
+          <div className="bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-slate-800 p-6 text-center">
+            <p className="font-semibold text-gray-800 dark:text-slate-100">
+              Data seleksi belum tersedia
+            </p>
+            <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">
+              Lengkapi data pengajuan pada dashboard terlebih dahulu.
+            </p>
+          </div>
+        ) : (
+          <div className="bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-slate-800 shadow-sm p-6">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
+              <div>
+                <p className="text-xs text-gray-500 dark:text-slate-400">Nama Mahasiswa</p>
+                <p className="text-xl font-bold text-gray-900 dark:text-slate-100">{myResult.nama}</p>
+              </div>
+              <Badge kategori={myResult.kategori} />
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+              <div className="rounded-lg border border-gray-200 dark:border-slate-700 p-4">
+                <p className="text-xs text-gray-500 dark:text-slate-400">Peringkat</p>
+                <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">#{myResult.rank}</p>
+              </div>
+              <div className="rounded-lg border border-gray-200 dark:border-slate-700 p-4">
+                <p className="text-xs text-gray-500 dark:text-slate-400">IPK</p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-slate-100">{myResult.ipk.toFixed(2)}</p>
+              </div>
+              <div className="rounded-lg border border-gray-200 dark:border-slate-700 p-4">
+                <p className="text-xs text-gray-500 dark:text-slate-400">Prestasi</p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-slate-100">{myResult.prestasi}</p>
+              </div>
+              <div className="rounded-lg border border-gray-200 dark:border-slate-700 p-4">
+                <p className="text-xs text-gray-500 dark:text-slate-400">Penghasilan / Tanggungan</p>
+                <p className="text-lg font-bold text-gray-900 dark:text-slate-100">Rp{myResult.penghasilan}jt / {myResult.tanggungan}</p>
+              </div>
+            </div>
+
+            <div className={`rounded-xl p-5 border ${
+              myResult.rank <= targetPenerima
+                ? 'bg-emerald-50 border-emerald-200 dark:bg-emerald-950/30 dark:border-emerald-800'
+                : 'bg-amber-50 border-amber-200 dark:bg-amber-950/30 dark:border-amber-800'
+            }`}>
+              <p className="text-xs text-gray-500 dark:text-slate-400 mb-1">Status Seleksi</p>
+              <p className={`text-xl font-bold ${
+                myResult.rank <= targetPenerima
+                  ? 'text-emerald-700 dark:text-emerald-300'
+                  : 'text-amber-700 dark:text-amber-300'
+              }`}>
+                {myResult.rank <= targetPenerima ? 'Masuk Target Usulan' : 'Cadangan'}
+              </p>
+              <p className="text-sm text-gray-600 dark:text-slate-300 mt-2">
+                Status ini merupakan rekomendasi awal dan masih memerlukan verifikasi serta keputusan panitia.
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="p-6 space-y-6">
       <SectionHeader

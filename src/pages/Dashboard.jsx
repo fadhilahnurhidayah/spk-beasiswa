@@ -187,35 +187,37 @@ export default function Dashboard() {
             <UserCheck className="w-4 h-4" />
             <span>Status Seleksi Beasiswa Anda</span>
           </p>
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="bg-white dark:bg-slate-900 rounded-lg p-3 border border-gray-200 dark:border-slate-700">
               <p className="text-xs text-gray-500 dark:text-slate-400">Peringkat Anda</p>
               <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">#{myResult.rank} <span className="text-xs font-normal text-gray-400">/ {dataset.length}</span></p>
             </div>
             <div className="bg-white dark:bg-slate-900 rounded-lg p-3 border border-gray-200 dark:border-slate-700">
-              <p className="text-xs text-gray-500 dark:text-slate-400">Nilai Preferensi (V)</p>
-              <p className="text-2xl font-bold text-indigo-600 dark:text-indigo-400 font-mono">{myResult.v.toFixed(4)}</p>
-            </div>
-            <div className="bg-white dark:bg-slate-900 rounded-lg p-3 border border-gray-200 dark:border-slate-700">
-              <p className="text-xs text-gray-500 dark:text-slate-400">IPK / Prestasi</p>
-              <p className="text-base font-bold text-gray-800 dark:text-slate-100 mt-1">{myResult.ipk.toFixed(2)} / {myResult.prestasi}</p>
-            </div>
-            <div className="bg-white dark:bg-slate-900 rounded-lg p-3 border border-gray-200 dark:border-slate-700">
-              <p className="text-xs text-gray-500 dark:text-slate-400">Penghasilan / Tanggungan</p>
-              <p className="text-base font-bold text-gray-800 dark:text-slate-100 mt-1">Rp{myResult.penghasilan}jt / {myResult.tanggungan}</p>
-            </div>
-            <div className="bg-white dark:bg-slate-900 rounded-lg p-3 border border-gray-200 dark:border-slate-700 flex flex-col justify-center">
-              <p className="text-xs text-gray-500 dark:text-slate-400 mb-1">Status terhadap target ({targetPenerima} orang)</p>
+              <p className="text-xs text-gray-500 dark:text-slate-400 mb-1">Status Seleksi</p>
               <span className={`inline-flex w-fit px-2 py-1 rounded-full text-xs font-semibold ${myResult.rank <= targetPenerima
                 ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
                 : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'}`}>
                 {myResult.rank <= targetPenerima ? 'Masuk target usulan' : 'Cadangan'}
               </span>
             </div>
+            <div className="bg-white dark:bg-slate-900 rounded-lg p-3 border border-gray-200 dark:border-slate-700">
+              <p className="text-xs text-gray-500 dark:text-slate-400">Keputusan</p>
+              <p className="text-base font-bold text-gray-800 dark:text-slate-100 mt-1">
+                Menunggu verifikasi panitia
+              </p>
+            </div>
           </div>
         </div>
       )}
 
+      {isMahasiswa && (
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          Hasil ini hanya menampilkan informasi Anda. Hasil seleksi final dapat dilihat pada menu Hasil.
+        </p>
+      )}
+
+      {!isMahasiswa && (
+      <>
       {/* Stat cards */}
       <div className={`grid grid-cols-2 ${isMahasiswa ? 'md:grid-cols-2' : 'md:grid-cols-3 lg:grid-cols-6'} gap-4`}>
         <StatCard title="Total Mahasiswa" value={dataset.length} sub="alternatif" color="blue" />
@@ -308,6 +310,8 @@ export default function Dashboard() {
           ))}
         </div>
       </div>}
+      </>
+      )}
 
     </div>
   );
