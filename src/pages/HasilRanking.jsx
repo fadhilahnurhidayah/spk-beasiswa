@@ -71,7 +71,9 @@ export default function HasilRanking() {
                 <p className="text-xs text-gray-500 dark:text-slate-400">Nama Mahasiswa</p>
                 <p className="text-xl font-bold text-gray-900 dark:text-slate-100">{myResult.nama}</p>
               </div>
-              <Badge kategori={myResult.kategori} />
+              <span className="text-xs font-semibold text-gray-500 dark:text-slate-400">
+                Hasil seleksi final
+              </span>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
@@ -104,7 +106,7 @@ export default function HasilRanking() {
                   ? 'text-emerald-700 dark:text-emerald-300'
                   : 'text-amber-700 dark:text-amber-300'
               }`}>
-                {myResult.rank <= targetPenerima ? 'Masuk Target Usulan' : 'Cadangan'}
+                {myResult.rank <= targetPenerima ? 'Masuk Target Usulan' : 'Belum Masuk Target'}
               </p>
               <p className="text-sm text-gray-600 dark:text-slate-300 mt-2">
                 Status ini merupakan rekomendasi awal dan masih memerlukan verifikasi serta keputusan panitia.
@@ -252,7 +254,7 @@ export default function HasilRanking() {
                 const isSelf = isMahasiswa && (h.id === user?.mahasiswaId || h.nama.toLowerCase() === user?.nama?.toLowerCase());
                 const rekomendasi = h.rank <= targetPenerima
                   ? { label: 'Masuk Target Usulan', Icon: CheckCircle2, cls: 'text-green-700 dark:text-emerald-400' }
-                  : { label: 'Cadangan', Icon: AlertTriangle, cls: 'text-amber-700 dark:text-amber-400' };
+                  : { label: 'Belum Masuk Target', Icon: AlertTriangle, cls: 'text-amber-700 dark:text-amber-400' };
                 const RecIcon = rekomendasi.Icon;
                 return (
                   <tr
@@ -299,7 +301,7 @@ export default function HasilRanking() {
           </table>
         </div>
         <p className="text-xs text-gray-400 dark:text-slate-500 mt-2">
-          Peringkat 1–{targetPenerima}: masuk target usulan · Peringkat selanjutnya: cadangan. Semua tetap menunggu verifikasi dan keputusan panitia.
+          Peringkat 1–{targetPenerima}: masuk target usulan · Peringkat selanjutnya: belum masuk target. Semua tetap menunggu verifikasi dan keputusan panitia.
         </p>
       </div>
 

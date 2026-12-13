@@ -197,7 +197,7 @@ export default function Dashboard() {
               <span className={`inline-flex w-fit px-2 py-1 rounded-full text-xs font-semibold ${myResult.rank <= targetPenerima
                 ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
                 : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'}`}>
-                {myResult.rank <= targetPenerima ? 'Masuk target usulan' : 'Cadangan'}
+                {myResult.rank <= targetPenerima ? 'Masuk target usulan' : 'Belum masuk target'}
               </span>
             </div>
             <div className="bg-white dark:bg-slate-900 rounded-lg p-3 border border-gray-200 dark:border-slate-700">
