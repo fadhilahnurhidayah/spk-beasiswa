@@ -12,7 +12,6 @@ import PageAHP       from './pages/PageAHP';
 import PageTOPSIS    from './pages/PageTOPSIS';
 import HasilRanking  from './pages/HasilRanking';
 import PageValidasi  from './pages/PageValidasi';
-import PageMetode    from './pages/PageMetode';
 
 function ProtectedLayout({ children, adminOnly = false }) {
   const { isAuthenticated, isAdmin } = useAuth();
@@ -55,8 +54,6 @@ export default function App() {
               {/* Shared Authenticated Routes (Admin & Mahasiswa) */}
               <Route path="/dashboard" element={<ProtectedLayout><Dashboard /></ProtectedLayout>} />
               <Route path="/hasil"     element={<ProtectedLayout><HasilRanking /></ProtectedLayout>} />
-              <Route path="/metode"    element={<ProtectedLayout><PageMetode /></ProtectedLayout>} />
-
               {/* Admin Only Routes */}
               <Route path="/data"     element={<ProtectedLayout adminOnly><DataMahasiswa /></ProtectedLayout>} />
               <Route path="/ahp"      element={<ProtectedLayout adminOnly><PageAHP /></ProtectedLayout>} />

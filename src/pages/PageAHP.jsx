@@ -1,6 +1,7 @@
 import { RotateCcw } from 'lucide-react';
+import { useState } from 'react';
 import { useSPK } from '../context/SPKContext';
-import { SectionHeader, InfoBox } from '../components/ui';
+import { SectionHeader, ConfirmDialog } from '../components/ui';
 
 const SAATY_OPTIONS = [
   { label: '9 (Mutlak lebih penting)',  val: 9 },
@@ -31,6 +32,7 @@ function fmt(val) {
 }
 
 export default function PageAHP() {
+  const [confirmation, setConfirmation] = useState(null);
   const {
     kriteriaList,
     hasilAHP,
@@ -46,26 +48,22 @@ export default function PageAHP() {
     <div className="p-6 space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <SectionHeader
-          title="Pembobotan Kriteria — AHP (Interaktif)"
+          title="Pembobotan Kriteria"
           sub="Ubah matriks perbandingan atau jenis kriteria untuk analisis sensitivitas secara real-time"
         />
         <button
-          onClick={resetAHP}
+          onClick={() => setConfirmation({
+            title: 'Reset pengaturan kriteria?',
+            message: 'Matriks perbandingan dan jenis kriteria akan dikembalikan ke pengaturan awal. Lanjutkan?',
+            confirmText: 'Ya, reset',
+            onConfirm: resetAHP,
+          })}
           className="inline-flex items-center gap-1.5 px-4 py-2 bg-gray-800 hover:bg-gray-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:border dark:border-slate-700 text-white text-xs font-semibold rounded-lg shadow transition cursor-pointer"
         >
           <RotateCcw className="w-3.5 h-3.5" />
-          <span>Reset ke Default Artikel</span>
+          <span>Reset ke Default</span>
         </button>
       </div>
-
-      <InfoBox title="Cara Mengubah Bobot & Analisis Sensitivitas">
-        <p>
-          Pilih nilai skala Saaty (1–9) pada sel berwarna biru di segitiga atas matriks di bawah.
-          Sel kebalikannya (segitiga bawah) akan dihitung otomatis (<code>1/x</code>).
-          Bobot, nilai <strong>CR</strong>, serta seluruh ranking <strong>TOPSIS</strong> di halaman lain
-          akan langsung diperbarui otomatis! Pastikan <strong>CR &lt; 0,10</strong> agar bobot tetap konsisten.
-        </p>
-      </InfoBox>
 
       {/* Pengaturan Jenis Kriteria (Benefit / Cost) */}
       <div className="bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-slate-800 shadow-sm p-5">
@@ -82,7 +80,12 @@ export default function PageAHP() {
                 <p className="text-xs text-blue-600 dark:text-blue-400 font-mono mt-0.5">Bobot: {(bobot[idx] * 100).toFixed(2)}%</p>
               </div>
               <button
-                onClick={() => toggleJenisKriteria(k.kode)}
+                onClick={() => setConfirmation({
+                  title: 'Ubah jenis kriteria?',
+                  message: `Ubah ${k.nama} dari ${k.jenis === 'benefit' ? 'Benefit' : 'Cost'} menjadi ${k.jenis === 'benefit' ? 'Cost' : 'Benefit'}? Perubahan ini akan memengaruhi hasil peringkat.`,
+                  confirmText: 'Ya, ubah',
+                  onConfirm: () => toggleJenisKriteria(k.kode),
+                })}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
                   k.jenis === 'benefit'
                     ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200 border border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800 dark:hover:bg-emerald-900/60'
@@ -132,7 +135,15 @@ export default function PageAHP() {
                         <td key={j} className="px-2 py-1.5 border-b dark:border-slate-700 text-center bg-blue-50/60 dark:bg-blue-950/30">
                           <select
                             value={SAATY_OPTIONS.find(o => Math.abs(o.val - val) < 0.001)?.val ?? val}
-                            onChange={(e) => updateMatriksAHP(i, j, parseFloat(e.target.value))}
+                            onChange={(e) => {
+                              const newValue = parseFloat(e.target.value);
+                              setConfirmation({
+                                title: 'Ubah perbandingan kriteria?',
+                                message: `Ubah perbandingan ${kriteriaList[i].nama} terhadap ${kriteriaList[j].nama} menjadi ${SAATY_OPTIONS.find(option => option.val === newValue)?.label ?? newValue}? Bobot dan peringkat akan dihitung ulang.`,
+                                confirmText: 'Ya, ubah',
+                                onConfirm: () => updateMatriksAHP(i, j, newValue),
+                              });
+                            }}
                             className="w-full max-w-[160px] px-2 py-1 text-xs font-mono font-semibold text-blue-900 dark:text-blue-200 bg-white dark:bg-slate-800 border border-blue-300 dark:border-blue-700 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
                           >
                             {SAATY_OPTIONS.map(opt => (
@@ -276,6 +287,16 @@ export default function PageAHP() {
           ))}
         </div>
       </div>
+      {confirmation && (
+        <ConfirmDialog
+          {...confirmation}
+          onCancel={() => setConfirmation(null)}
+          onConfirm={() => {
+            confirmation.onConfirm();
+            setConfirmation(null);
+          }}
+        />
+      )}
     </div>
   );
 }

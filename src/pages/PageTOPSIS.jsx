@@ -1,45 +1,22 @@
 import { useSPK } from '../context/SPKContext';
-import { SectionHeader, InfoBox, Badge, RankBadge } from '../components/ui';
+import { SectionHeader, Badge, RankBadge } from '../components/ui';
 
 const LABEL = ['IPK (C1)', 'Penghasilan (C2)', 'Prestasi (C3)', 'Tanggungan (C4)'];
 
 export default function PageTOPSIS() {
-  const { kriteriaList: kriteria, hasilAHP, hasilTOPSIS } = useSPK();
+  const { kriteriaList: kriteria, hasilTOPSIS } = useSPK();
   const {
-    matriksX, matriksR, matriksY,
+    matriksR, matriksY,
     idealPositif, idealNegatif,
-    hasil, hasilUrut, bobot
+    hasil, hasilUrut
   } = hasilTOPSIS;
 
   return (
     <div className="p-6 space-y-6">
       <SectionHeader
-        title="Perangkingan — TOPSIS"
-        sub="Technique for Order Preference by Similarity to Ideal Solution (Hwang & Yoon, 1981)"
+        title="Perangkingan Calon Penerima"
+        sub="Urutan calon berdasarkan data dan kriteria seleksi"
       />
-
-      <InfoBox title="Alur TOPSIS (5 Langkah)">
-        <ol className="list-decimal ml-5 space-y-1 text-xs">
-          <li><strong>Normalisasi Euclidean</strong>: r_ij = x_ij / √(Σ x_ij²)</li>
-          <li><strong>Normalisasi Terbobot</strong>: y_ij = w_j × r_ij</li>
-          <li><strong>Solusi Ideal</strong>: A⁺ (terbaik), A⁻ (terburuk) per jenis benefit/cost</li>
-          <li><strong>Jarak Euclidean</strong>: D⁺ (ke A⁺), D⁻ (ke A⁻)</li>
-          <li><strong>Nilai Preferensi</strong>: V = D⁻ / (D⁺ + D⁻) → ranking dari terbesar</li>
-        </ol>
-      </InfoBox>
-
-      {/* Bobot dari AHP */}
-      <div className="bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/70 rounded-xl p-4">
-        <p className="text-sm font-semibold text-blue-800 dark:text-blue-300 mb-2">Bobot dari AHP (CR = {hasilAHP.CR.toFixed(4)} ✓)</p>
-        <div className="flex gap-4 flex-wrap">
-          {LABEL.map((l, i) => (
-            <div key={i} className="bg-white dark:bg-slate-900 rounded-lg px-3 py-2 border border-gray-200 dark:border-slate-700 text-center">
-              <p className="text-xs text-gray-500 dark:text-slate-400">{l}</p>
-              <p className="font-bold text-blue-700 dark:text-blue-400">{bobot[i].toFixed(4)}</p>
-            </div>
-          ))}
-        </div>
-      </div>
 
       {/* Langkah 1: Matriks ternormalisasi R */}
       <div className="bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-slate-800 shadow-sm p-5">

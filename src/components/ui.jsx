@@ -1,4 +1,4 @@
-import { Info } from 'lucide-react';
+import { Info, CircleAlert } from 'lucide-react';
 
 // Komponen UI yang dapat digunakan ulang
 
@@ -11,7 +11,13 @@ export function Badge({ kategori }) {
   };
   return (
     <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${colorMap[kategori] || 'bg-gray-100 text-gray-700 dark:bg-slate-800 dark:text-slate-300'}`}>
-      {kategori}
+      {kategori === 'TIDAK LAYAK'
+        ? 'Tidak Layak'
+        : kategori === 'DIPERTIMBANGKAN'
+          ? 'Dipertimbangkan'
+          : kategori === 'LAYAK'
+            ? 'Layak'
+            : kategori}
     </span>
   );
 }
@@ -95,6 +101,44 @@ export function InfoBox({ title, children }) {
         </p>
       )}
       {children}
+    </div>
+  );
+}
+
+export function ConfirmDialog({
+  title = 'Konfirmasi perubahan',
+  message,
+  confirmText = 'Ya, lanjutkan',
+  cancelText = 'Batal',
+  onConfirm,
+  onCancel,
+}) {
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4" role="presentation">
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="confirm-dialog-title"
+        className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-700 dark:bg-slate-900"
+      >
+        <div className="flex items-start gap-3">
+          <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+            <CircleAlert className="h-5 w-5" />
+          </div>
+          <div>
+            <h2 id="confirm-dialog-title" className="font-semibold text-slate-900 dark:text-slate-100">{title}</h2>
+            <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{message}</p>
+          </div>
+        </div>
+        <div className="mt-5 flex justify-end gap-2">
+          <button type="button" onClick={onCancel} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800">
+            {cancelText}
+          </button>
+          <button type="button" onClick={onConfirm} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">
+            {confirmText}
+          </button>
+        </div>
+      </section>
     </div>
   );
 }

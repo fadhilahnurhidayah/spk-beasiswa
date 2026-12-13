@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  GraduationCap,
   LogIn,
   ArrowLeft,
   Eye,
@@ -66,13 +65,13 @@ export default function LoginPage() {
       <div className="w-full max-w-md mx-auto my-8 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl p-6 sm:p-8">
         <div className="text-center mb-6">
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center mx-auto mb-3 shadow-lg shadow-blue-600/25">
-            <GraduationCap className="w-6 h-6" />
+            <img src="/logo.svg" alt="Logo SPK Beasiswa" className="w-9 h-9 object-contain" />
           </div>
           <h1 className="text-xl font-bold text-slate-900 dark:text-white">
             Masuk SPK Beasiswa
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Akses dashboard Admin atau Mahasiswa (AHP–TOPSIS)
+            Akses dashboard Admin atau Mahasiswa
           </p>
         </div>
 
@@ -163,7 +162,7 @@ export default function LoginPage() {
       </div>
 
       <p className="text-center text-xs text-slate-400 dark:text-slate-500">
-        SPK Beasiswa Hybrid AHP–TOPSIS
+        SPK Beasiswa
       </p>
     </div>
   );

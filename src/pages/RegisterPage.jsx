@@ -7,11 +7,11 @@ import {
   Moon,
   Eye,
   EyeOff,
-  GraduationCap,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useSPK } from '../context/SPKContext';
 import { useTheme } from '../context/ThemeContext';
+import { ConfirmDialog } from '../components/ui';
 
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -21,6 +21,7 @@ export default function RegisterPage() {
 
   const [showPass, setShowPass] = useState(false);
   const [error, setError] = useState('');
+  const [confirmation, setConfirmation] = useState(null);
   const [form, setForm] = useState({
     nama: '',
     nim: '',
@@ -54,30 +55,37 @@ export default function RegisterPage() {
           ? 'DIPERTIMBANGKAN'
           : 'TIDAK LAYAK';
 
-    const mhsId = tambahMahasiswa({
-      nama: form.nama.trim(),
-      ipk: ipkVal,
-      penghasilan: penghasilanVal,
-      prestasi: prestasiVal,
-      tanggungan: tanggunganVal,
-      nilaiFuzzy: 0,
-      kategori,
+    setConfirmation({
+      title: 'Konfirmasi pendaftaran',
+      message: `Data ${form.nama.trim()} akan disimpan dan digunakan dalam proses seleksi. Lanjutkan pendaftaran?`,
+      confirmText: 'Ya, daftar',
+      onConfirm: () => {
+        const mhsId = tambahMahasiswa({
+          nama: form.nama.trim(),
+          ipk: ipkVal,
+          penghasilan: penghasilanVal,
+          prestasi: prestasiVal,
+          tanggungan: tanggunganVal,
+          nilaiFuzzy: 0,
+          kategori,
+        });
+
+        const res = register({
+          nama: form.nama,
+          nim: form.nim,
+          email: form.email,
+          password: form.password,
+          mahasiswaId: mhsId,
+        });
+
+        if (!res.ok) {
+          setError(res.error);
+          return;
+        }
+
+        navigate('/dashboard');
+      },
     });
-
-    const res = register({
-      nama: form.nama,
-      nim: form.nim,
-      email: form.email,
-      password: form.password,
-      mahasiswaId: mhsId,
-    });
-
-    if (!res.ok) {
-      setError(res.error);
-      return;
-    }
-
-    navigate('/dashboard');
   };
 
   return (
@@ -105,13 +113,13 @@ export default function RegisterPage() {
       <div className="w-full max-w-xl mx-auto my-8 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl p-6 sm:p-8">
         <div className="text-center mb-6">
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-blue-600 text-white flex items-center justify-center mx-auto mb-3 shadow-lg shadow-blue-600/20">
-            <GraduationCap className="w-6 h-6" />
+            <img src="/logo.svg" alt="Logo SPK Beasiswa" className="w-9 h-9 object-contain" />
           </div>
           <h1 className="text-xl font-bold text-slate-900 dark:text-white">
             Buat Akun Mahasiswa
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Daftar sebagai calon penerima beasiswa untuk langsung masuk proses seleksi AHP–TOPSIS
+            Daftar sebagai calon penerima beasiswa untuk melihat status seleksi
           </p>
         </div>
 
@@ -275,8 +283,18 @@ export default function RegisterPage() {
       </div>
 
       <p className="text-center text-xs text-slate-400 dark:text-slate-500">
-        SPK Beasiswa Hybrid AHP–TOPSIS
+        SPK Beasiswa
       </p>
+      {confirmation && (
+        <ConfirmDialog
+          {...confirmation}
+          onCancel={() => setConfirmation(null)}
+          onConfirm={() => {
+            confirmation.onConfirm();
+            setConfirmation(null);
+          }}
+        />
+      )}
     </div>
   );
 }

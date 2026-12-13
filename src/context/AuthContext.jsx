@@ -5,7 +5,7 @@ const AuthContext = createContext(null);
 const DEFAULT_USERS = [
   {
     id: 'u-admin',
-    nama: 'Panitia Beasiswa',
+    nama: 'Fadhilah Nurhidayah',
     email: 'admin@spk.ac.id',
     password: 'admin123',
     role: 'admin',
@@ -27,7 +27,11 @@ export function AuthProvider({ children }) {
       const saved = localStorage.getItem('spk-users');
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed.map(account => account.id === 'u-admin'
+            ? { ...account, nama: 'Fadhilah Nurhidayah' }
+            : account);
+        }
       }
     } catch {
       // ignore storage error
@@ -38,7 +42,11 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
     try {
       const saved = localStorage.getItem('spk-session');
-      return saved ? JSON.parse(saved) : null;
+      if (!saved) return null;
+      const session = JSON.parse(saved);
+      return session?.id === 'u-admin'
+        ? { ...session, nama: 'Fadhilah Nurhidayah' }
+        : session;
     } catch {
       return null;
     }

@@ -28,26 +28,26 @@ export default function PageValidasi() {
   return (
     <div className="p-6 space-y-6">
       <SectionHeader
-        title="Validasi Hasil AHP–TOPSIS"
-        sub="Validasi model Hybrid AHP–TOPSIS melalui rata-rata V per kategori, korelasi Pearson, dan perbandingan peringkat Fuzzy"
+        title="Cek Hasil Seleksi"
+        sub="Bandingkan urutan hasil sistem dengan nilai dan kategori yang tersedia pada data acuan."
       />
 
       {/* Ringkasan validasi */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-slate-800 shadow-sm p-5 text-center">
-          <p className="text-xs text-gray-500 dark:text-slate-400 mb-1">Korelasi Pearson V ↔ Nilai Fuzzy</p>
+          <p className="text-xs text-gray-500 dark:text-slate-400 mb-1">Keterkaitan nilai hasil dan nilai acuan</p>
           <p className="text-3xl font-bold text-blue-600 dark:text-blue-400">{korelasi.toFixed(4)}</p>
           <p className="text-xs mt-1 text-gray-500 dark:text-slate-400">
-            {korelasi > 0.9 ? '✓ Korelasi sangat kuat' : korelasi > 0.7 ? '✓ Korelasi kuat' : '⚠ Korelasi moderat'}
+            {korelasi > 0.9 ? 'Hubungan sangat searah' : korelasi > 0.7 ? 'Hubungan cukup searah' : 'Hubungan tidak terlalu searah'}
           </p>
         </div>
         <div className="bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-slate-800 shadow-sm p-5 text-center">
-          <p className="text-xs text-gray-500 dark:text-slate-400 mb-1">Selisih Rank TOPSIS vs Fuzzy ≤ 3</p>
+          <p className="text-xs text-gray-500 dark:text-slate-400 mb-1">Jumlah urutan yang berjarak maksimal 3 posisi</p>
           <p className="text-3xl font-bold text-green-600 dark:text-emerald-400">{selisihKecil}/{total}</p>
           <p className="text-xs mt-1 text-gray-500 dark:text-slate-400">alternatif konsisten</p>
         </div>
         <div className="bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-slate-800 shadow-sm p-5 text-center">
-          <p className="text-xs text-gray-500 dark:text-slate-400 mb-1">Urutan Rata-rata V</p>
+          <p className="text-xs text-gray-500 dark:text-slate-400 mb-1">Perbandingan rata-rata per kategori</p>
           <p className="text-sm font-bold text-gray-800 dark:text-slate-100 mt-1">
             LAYAK &gt; DIPERT. &gt; TDK LAYAK
           </p>
@@ -62,11 +62,11 @@ export default function PageValidasi() {
         </div>
       </div>
 
-      {/* Validasi 1: Rata-rata V per kategori */}
+      {/* Perbandingan rata-rata per kategori */}
       <div className="bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-slate-800 shadow-sm p-5">
-        <h3 className="font-semibold text-gray-700 dark:text-slate-200 mb-3">Validasi 1 — Rata-rata Nilai V per Kategori Dataset</h3>
+        <h3 className="font-semibold text-gray-700 dark:text-slate-200 mb-3">Rata-rata Nilai Hasil per Kategori Data</h3>
         <p className="text-xs text-gray-500 dark:text-slate-400 mb-4">
-          Hasil yang diharapkan: rata-rata V kategori LAYAK &gt; DIPERTIMBANGKAN &gt; TIDAK LAYAK
+          Bagian ini menunjukkan apakah rata-rata nilai hasil mengikuti urutan kategori yang tercantum pada data.
         </p>
         <div className="grid grid-cols-3 gap-4 mb-4">
           {barData.map(d => (
@@ -100,24 +100,24 @@ export default function PageValidasi() {
         </ResponsiveContainer>
       </div>
 
-      {/* Validasi 2: Perbandingan TOPSIS vs Nilai Fuzzy */}
+      {/* Compare system order with reference values */}
       <div className="bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-slate-800 shadow-sm p-5">
         <h3 className="font-semibold text-gray-700 dark:text-slate-200 mb-1">
-          Validasi 2 — Perbandingan Nilai & Peringkat TOPSIS vs Dataset Fuzzy
+          Perbandingan Urutan Hasil dengan Data Acuan
         </h3>
         <p className="text-xs text-gray-500 dark:text-slate-400 mb-3">
-          Korelasi Pearson = {korelasi.toFixed(4)} — {selisihKecil} dari {total} alternatif memiliki selisih peringkat ≤ 3
+          Keterkaitan nilai = {korelasi.toFixed(4)} — {selisihKecil} dari {total} data berjarak maksimal 3 posisi
         </p>
         <div className="overflow-auto">
           <table className="min-w-full text-sm border dark:border-slate-700 rounded-lg">
             <thead className="bg-gray-50 dark:bg-slate-800 sticky top-0">
               <tr>
                 <th className="px-3 py-2 border-b dark:border-slate-700 text-left">Nama</th>
-                <th className="px-3 py-2 border-b dark:border-slate-700 text-center">Rank TOPSIS</th>
-                <th className="px-3 py-2 border-b dark:border-slate-700 text-center">Rank Fuzzy</th>
+                <th className="px-3 py-2 border-b dark:border-slate-700 text-center">Urutan Sistem</th>
+                <th className="px-3 py-2 border-b dark:border-slate-700 text-center">Urutan Data Acuan</th>
                 <th className="px-3 py-2 border-b dark:border-slate-700 text-center">|Selisih|</th>
-                <th className="px-3 py-2 border-b dark:border-slate-700 text-center">V (TOPSIS)</th>
-                <th className="px-3 py-2 border-b dark:border-slate-700 text-center">Nilai Fuzzy</th>
+                <th className="px-3 py-2 border-b dark:border-slate-700 text-center">Nilai Hasil</th>
+                <th className="px-3 py-2 border-b dark:border-slate-700 text-center">Nilai Acuan</th>
                 <th className="px-3 py-2 border-b dark:border-slate-700 text-center">Kategori</th>
               </tr>
             </thead>
@@ -151,16 +151,17 @@ export default function PageValidasi() {
         </p>
       </div>
 
-      {/* Kesimpulan validasi */}
-      <div className="bg-green-50 dark:bg-emerald-950/40 border border-green-300 dark:border-emerald-800 rounded-xl p-5">
-        <h3 className="font-semibold text-green-800 dark:text-emerald-300 mb-2 flex items-center gap-2">
+      {/* Interpretation notes */}
+      <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800 rounded-xl p-5">
+        <h3 className="font-semibold text-amber-900 dark:text-amber-300 mb-2 flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4" />
-          <span>Kesimpulan Validasi</span>
+          <span>Cara Membaca Perbandingan</span>
         </h3>
-        <ul className="text-sm text-green-900 dark:text-emerald-100 space-y-1 list-disc ml-4">
-          <li>Rata-rata nilai V: LAYAK ({rataV['LAYAK'].toFixed(4)}) &gt; DIPERTIMBANGKAN ({rataV['DIPERTIMBANGKAN'].toFixed(4)}) &gt; TIDAK LAYAK ({rataV['TIDAK LAYAK'].toFixed(4)}) → <strong>Sesuai ekspektasi ✓</strong></li>
-          <li>Korelasi Pearson V vs Nilai Fuzzy = <strong>{korelasi.toFixed(4)}</strong> → Penilaian AHP–TOPSIS searah dengan dataset acuan ✓</li>
-          <li><strong>{selisihKecil}/{total}</strong> alternatif memiliki selisih ranking ≤ 3 → Stabilitas hasil tinggi ✓</li>
+        <ul className="text-sm text-amber-950 dark:text-amber-100 space-y-1 list-disc ml-4">
+          <li>Rata-rata per kategori hanya merangkum pola pada data yang tersedia; label kategori bukan keputusan baru dari sistem.</li>
+          <li>Nilai keterkaitan {korelasi.toFixed(4)} menunjukkan seberapa searah dua kolom angka, bukan persentase akurasi.</li>
+          <li><strong>{selisihKecil}/{total}</strong> data berjarak maksimal 3 urutan. Ini perbandingan dua urutan, bukan ukuran “stabilitas” atau jaminan penerimaan.</li>
+          <li>Panitia tetap perlu memeriksa data, bukti pendaftar, kriteria, dan kuota sebelum menetapkan penerima.</li>
         </ul>
       </div>
     </div>

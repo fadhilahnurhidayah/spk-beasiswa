@@ -7,8 +7,6 @@ import {
   BarChart3,
   Trophy,
   CheckCircle2,
-  BookOpen,
-  GraduationCap,
   Sun,
   Moon,
   LogOut,
@@ -23,17 +21,15 @@ import { useAuth } from '../context/AuthContext';
 const ADMIN_NAV = [
   { to: '/dashboard', label: 'Dashboard',      icon: LayoutDashboard },
   { to: '/data',      label: 'Data Mahasiswa', icon: ClipboardList },
-  { to: '/ahp',       label: 'AHP',            icon: Scale },
-  { to: '/topsis',    label: 'TOPSIS',         icon: BarChart3 },
-  { to: '/hasil',     label: 'Hasil Ranking',  icon: Trophy },
-  { to: '/validasi',  label: 'Validasi',       icon: CheckCircle2 },
-  { to: '/metode',    label: 'Cara Kerja',     icon: BookOpen },
+  { to: '/ahp',       label: 'Kriteria',       icon: Scale },
+  { to: '/topsis',    label: 'Perangkingan',   icon: BarChart3 },
+  { to: '/hasil',     label: 'Hasil',          icon: Trophy },
+  { to: '/validasi',  label: 'Cek Hasil',      icon: CheckCircle2 },
 ];
 
 const MAHASISWA_NAV = [
   { to: '/dashboard', label: 'Dashboard',     icon: LayoutDashboard },
-  { to: '/hasil',     label: 'Hasil Ranking', icon: Trophy },
-  { to: '/metode',    label: 'Cara Kerja',    icon: BookOpen },
+  { to: '/hasil',     label: 'Hasil',         icon: Trophy },
 ];
 
 export default function Navbar() {
@@ -56,14 +52,14 @@ export default function Navbar() {
         {/* Brand */}
         <Link to="/dashboard" className="flex items-center gap-2.5 shrink-0">
           <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-md shadow-blue-600/20">
-            <GraduationCap className="w-5 h-5" />
+            <img src="/logo.svg" alt="Logo SPK Beasiswa" className="w-7 h-7 object-contain" />
           </div>
           <div className="leading-tight">
             <span className="font-bold text-sm sm:text-base text-slate-900 dark:text-white tracking-tight block">
               SPK Beasiswa
             </span>
             <span className="text-[11px] text-slate-500 dark:text-slate-400 block">
-              Hybrid AHP–TOPSIS
+              Seleksi Beasiswa
             </span>
           </div>
         </Link>

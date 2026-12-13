@@ -1,7 +1,7 @@
 import { useSPK } from '../context/SPKContext';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
-import { StatCard, Badge, RankBadge, InfoBox } from '../components/ui';
+import { StatCard, Badge, RankBadge } from '../components/ui';
 import { Trophy, UserCheck } from 'lucide-react';
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
@@ -9,7 +9,7 @@ import {
 } from 'recharts';
 
 export default function Dashboard() {
-  const { data: dataset, hasilTOPSIS, hasilAHP, hasilValidasi } = useSPK();
+  const { data: dataset, hasilTOPSIS, hasilAHP, hasilValidasi, targetPenerima } = useSPK();
   const { isDark } = useTheme();
   const { user, isMahasiswa } = useAuth();
   const { hasilUrut } = hasilTOPSIS;
@@ -42,7 +42,9 @@ export default function Dashboard() {
           {isMahasiswa ? `Dashboard Mahasiswa — ${user?.nama}` : 'Dashboard SPK Beasiswa'}
         </h1>
         <p className="text-gray-500 dark:text-slate-400 text-sm mt-1">
-          Sistem Pendukung Keputusan Seleksi Penerima Beasiswa — Metode Hybrid <strong>AHP–TOPSIS</strong>
+          {isMahasiswa
+            ? 'Informasi status dan peringkat seleksi penerima beasiswa'
+            : 'Sistem Pendukung Keputusan Seleksi Penerima Beasiswa'}
         </p>
       </div>
 
@@ -71,31 +73,41 @@ export default function Dashboard() {
               <p className="text-base font-bold text-gray-800 dark:text-slate-100 mt-1">Rp{myResult.penghasilan}jt / {myResult.tanggungan}</p>
             </div>
             <div className="bg-white dark:bg-slate-900 rounded-lg p-3 border border-gray-200 dark:border-slate-700 flex flex-col justify-center">
-              <p className="text-xs text-gray-500 dark:text-slate-400 mb-1">Status Rekomendasi</p>
-              <Badge kategori={myResult.rank <= 7 ? 'LAYAK' : myResult.rank <= 13 ? 'DIPERTIMBANGKAN' : 'TIDAK LAYAK'} />
+              <p className="text-xs text-gray-500 dark:text-slate-400 mb-1">Status terhadap target ({targetPenerima} orang)</p>
+              <span className={`inline-flex w-fit px-2 py-1 rounded-full text-xs font-semibold ${myResult.rank <= targetPenerima
+                ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'}`}>
+                {myResult.rank <= targetPenerima ? 'Masuk target usulan' : 'Cadangan'}
+              </span>
             </div>
           </div>
         </div>
       )}
 
       {/* Stat cards */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-        <StatCard title="Total Mahasiswa"  value={dataset.length}            sub="alternatif"         color="blue"   />
-        <StatCard title="Jumlah Kriteria"  value={4}                         sub="C1–C4"              color="indigo" />
-        <StatCard title="Bobot IPK"        value={hasilAHP.bobot[0].toFixed(4)} sub="Kriteria utama"  color="purple" />
-        <StatCard title="CR (AHP)"         value={hasilAHP.CR.toFixed(4)}    sub={hasilAHP.konsisten ? '✓ Konsisten' : '✗ Tidak Konsisten'} color="green" />
-        <StatCard title="Peringkat 1"      value={hasilUrut[0]?.nama}         sub={`V = ${hasilUrut[0]?.v.toFixed(4)}`} color="amber" />
-        <StatCard title="Korelasi Fuzzy"   value={hasilValidasi.korelasi.toFixed(4)} sub="V vs Fuzzy" color="red" />
+      <div className={`grid grid-cols-2 ${isMahasiswa ? 'md:grid-cols-2' : 'md:grid-cols-3 lg:grid-cols-6'} gap-4`}>
+        <StatCard title="Total Mahasiswa" value={dataset.length} sub="alternatif" color="blue" />
+        {!isMahasiswa && <>
+          <StatCard title="Jumlah Kriteria" value={4} sub="C1–C4" color="indigo" />
+          <StatCard title="Bobot IPK" value={hasilAHP.bobot[0].toFixed(4)} sub="Kriteria utama" color="purple" />
+          <StatCard title="CR (AHP)" value={hasilAHP.CR.toFixed(4)} sub={hasilAHP.konsisten ? '✓ Konsisten' : '✗ Tidak Konsisten'} color="green" />
+          <StatCard title="Peringkat 1" value={hasilUrut[0]?.nama} sub={`V = ${hasilUrut[0]?.v.toFixed(4)}`} color="amber" />
+          <StatCard title="Korelasi Fuzzy" value={hasilValidasi.korelasi.toFixed(4)} sub="V vs Fuzzy" color="red" />
+        </>}
+        {isMahasiswa && <StatCard title="Jumlah Kriteria" value={4} sub="aspek penilaian" color="indigo" />}
       </div>
 
-      {/* Peringkat 1 highlight */}
+      {/* Top-ranked provisional candidates based on target quota */}
       <div className="bg-gradient-to-r from-yellow-50 to-amber-50 dark:from-amber-950/30 dark:to-yellow-950/20 border border-amber-200 dark:border-amber-800/60 rounded-xl p-5">
         <p className="text-xs text-amber-700 dark:text-amber-400 font-semibold uppercase tracking-wide mb-2 flex items-center gap-1.5">
           <Trophy className="w-4 h-4" />
-          <span>Penerima Beasiswa Terpilih</span>
+          <span>Target Usulan Penerima ({targetPenerima} Orang)</span>
+        </p>
+        <p className="text-xs text-gray-500 dark:text-slate-400 mb-3">
+          Berikut kandidat dengan peringkat tertinggi sesuai jumlah target. Usulan ini bukan keputusan final dan tetap memerlukan verifikasi panitia.
         </p>
         <div className="flex flex-wrap gap-4">
-          {hasilUrut.slice(0, 3).map((h, idx) => (
+          {hasilUrut.slice(0, targetPenerima).map((h, idx) => (
             <div key={h.id} className="flex items-center gap-3 bg-white dark:bg-slate-900 rounded-lg shadow px-4 py-3 border border-gray-200 dark:border-slate-700">
               <RankBadge rank={idx + 1} />
               <div>
@@ -114,7 +126,7 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Bar chart top 5 */}
         <div className="bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-slate-800 shadow-sm p-5">
-          <h3 className="font-semibold text-gray-700 dark:text-slate-200 mb-4">Top 5 Nilai Preferensi TOPSIS</h3>
+          <h3 className="font-semibold text-gray-700 dark:text-slate-200 mb-4">{isMahasiswa ? '5 Peringkat Teratas' : 'Top 5 Nilai Preferensi TOPSIS'}</h3>
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={barData}>
               <XAxis dataKey="name" tick={{ fontSize: 12, fill: isDark ? '#94a3b8' : '#4b5563' }} />
@@ -148,7 +160,7 @@ export default function Dashboard() {
       </div>
 
       {/* Bobot AHP */}
-      <div className="bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-slate-800 shadow-sm p-5">
+      {!isMahasiswa && <div className="bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-slate-800 shadow-sm p-5">
         <h3 className="font-semibold text-gray-700 dark:text-slate-200 mb-4">Bobot Kriteria (AHP)</h3>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {['IPK', 'Penghasilan Ortu', 'Prestasi', 'Jumlah Tanggungan'].map((k, i) => (
@@ -164,16 +176,8 @@ export default function Dashboard() {
             </div>
           ))}
         </div>
-      </div>
+      </div>}
 
-      {/* Info metodologi */}
-      <InfoBox title="Tentang Sistem Ini">
-        <p>
-          SPK ini mengimplementasikan metode <strong>Hybrid AHP–TOPSIS</strong> untuk seleksi penerima beasiswa.
-          <strong>AHP</strong> menentukan bobot kriteria secara konsisten (CR = {hasilAHP.CR.toFixed(4)} &lt; 0,10 ✓),
-          sedangkan <strong>TOPSIS</strong> meranking seluruh kandidat berdasarkan kedekatan ke solusi ideal positif dan negatif.
-        </p>
-      </InfoBox>
     </div>
   );
 }

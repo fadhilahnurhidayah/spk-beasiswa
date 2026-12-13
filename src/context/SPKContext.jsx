@@ -25,6 +25,10 @@ export function SPKProvider({ children }) {
   }, [data]);
 
   const [kriteriaList, setKriteriaList] = useState(defaultKriteria);
+  const [targetPenerima, setTargetPenerima] = useState(() => {
+    const saved = Number(localStorage.getItem('spk-target-penerima'));
+    return Number.isInteger(saved) && saved > 0 ? saved : 5;
+  });
   const [matriksAHP, setMatriksAHP] = useState(() =>
     defaultMatriksAHP.map(row => [...row])
   );
@@ -41,6 +45,10 @@ export function SPKProvider({ children }) {
     () => hitungValidasi(hasilTOPSIS, data),
     [hasilTOPSIS, data]
   );
+
+  useEffect(() => {
+    localStorage.setItem('spk-target-penerima', String(targetPenerima));
+  }, [targetPenerima]);
 
   // Ubah nilai matriks perbandingan berpasangan (otomatis hitung kebalikannya 1/val)
   const updateMatriksAHP = (i, j, val) => {
@@ -78,6 +86,17 @@ export function SPKProvider({ children }) {
     setData(prev => prev.filter(d => d.id !== id));
   };
 
+  const hapusBanyakMahasiswa = (ids) => {
+    const removeIds = new Set(ids);
+    setData(prev => prev.length - removeIds.size < 2
+      ? prev
+      : prev.filter(d => !removeIds.has(d.id)));
+  };
+
+  const updateMahasiswa = (id, changes) => {
+    setData(prev => prev.map(row => row.id === id ? { ...row, ...changes, id } : row));
+  };
+
   const replaceDataset = (newData) => {
     setData(newData);
   };
@@ -107,10 +126,14 @@ export function SPKProvider({ children }) {
         hasilAHP,
         hasilTOPSIS,
         hasilValidasi,
+        targetPenerima,
+        setTargetPenerima,
         updateMatriksAHP,
         toggleJenisKriteria,
         tambahMahasiswa,
         hapusMahasiswa,
+        hapusBanyakMahasiswa,
+        updateMahasiswa,
         replaceDataset,
         resetAHP,
         resetData,

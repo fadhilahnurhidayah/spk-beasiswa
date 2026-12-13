@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
 import {
-  GraduationCap,
   Sun,
   Moon,
   LogIn,
@@ -21,7 +20,7 @@ import { Badge, RankBadge } from '../components/ui';
 export default function LandingPage() {
   const { data, hasilAHP, hasilTOPSIS } = useSPK();
   const { isDark, toggleTheme } = useTheme();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isAdmin } = useAuth();
 
   const jmlLayak = data.filter(d => d.kategori === 'LAYAK').length;
   const top3 = hasilTOPSIS.hasilUrut.slice(0, 3);
@@ -33,14 +32,14 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-md shadow-blue-600/20">
-              <GraduationCap className="w-5 h-5" />
+              <img src="/logo.svg" alt="Logo SPK Beasiswa" className="w-7 h-7 object-contain" />
             </div>
             <div className="leading-tight">
               <span className="font-bold text-base text-slate-900 dark:text-white block">
                 SPK Beasiswa
               </span>
               <span className="text-[11px] text-slate-500 dark:text-slate-400 block">
-                Metode Hybrid AHP–TOPSIS
+                Sistem Seleksi Beasiswa
               </span>
             </div>
           </div>
@@ -101,8 +100,7 @@ export default function LandingPage() {
                 </span>
               </h1>
               <p className="text-slate-600 dark:text-slate-300 text-base sm:text-lg leading-relaxed max-w-xl">
-                Menggabungkan metode <strong>AHP</strong> untuk pembobotan kriteria yang konsisten dan{' '}
-                <strong>TOPSIS</strong> untuk perangkingan kandidat secara adil berdasarkan IPK,
+                Sistem membantu proses seleksi secara terstruktur berdasarkan IPK,
                 Penghasilan Orang Tua, Prestasi, dan Jumlah Tanggungan.
               </p>
 
@@ -133,12 +131,14 @@ export default function LandingPage() {
                     <span>Transparansi Peringkat Teratas</span>
                   </h2>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    Hasil sementara perhitungan Hybrid AHP–TOPSIS
+                    Hasil sementara peringkat seleksi
                   </p>
                 </div>
-                <span className="text-xs font-mono px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-semibold">
-                  CR = {hasilAHP.CR.toFixed(4)}
-                </span>
+                {isAdmin && (
+                  <span className="text-xs font-mono px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-semibold">
+                    CR = {hasilAHP.CR.toFixed(4)}
+                  </span>
+                )}
               </div>
 
               <div className="space-y-3">
@@ -195,15 +195,15 @@ export default function LandingPage() {
                 <Scale className="w-5 h-5" />
               </div>
               <p className="text-2xl font-bold text-slate-900 dark:text-white">4 Kriteria</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Pembobotan Konsisten (AHP)</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Penilaian beberapa kriteria</p>
             </div>
 
             <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
               <div className="w-9 h-9 rounded-lg bg-purple-100 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center mb-3">
                 <BarChart3 className="w-5 h-5" />
               </div>
-              <p className="text-2xl font-bold text-slate-900 dark:text-white">2 Metode</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Hybrid AHP + TOPSIS</p>
+              <p className="text-2xl font-bold text-slate-900 dark:text-white">Peringkat</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Hasil seleksi transparan</p>
             </div>
           </div>
         </section>
@@ -233,9 +233,9 @@ export default function LandingPage() {
               <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-indigo-600 text-white text-sm font-bold mb-4">
                 2
               </span>
-              <h3 className="font-bold text-slate-900 dark:text-white mb-2">Pembobotan AHP</h3>
+              <h3 className="font-bold text-slate-900 dark:text-white mb-2">Penilaian Kriteria</h3>
               <p className="text-sm text-slate-600 dark:text-slate-400">
-                Panitia menyusun matriks perbandingan berpasangan skala Saaty dengan uji konsistensi (CR &lt; 0,10).
+                Setiap aspek seleksi diperhitungkan berdasarkan tingkat kepentingannya.
               </p>
             </div>
 
@@ -243,9 +243,9 @@ export default function LandingPage() {
               <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-emerald-600 text-white text-sm font-bold mb-4">
                 3
               </span>
-              <h3 className="font-bold text-slate-900 dark:text-white mb-2">Perangkingan TOPSIS</h3>
+              <h3 className="font-bold text-slate-900 dark:text-white mb-2">Penyusunan Peringkat</h3>
               <p className="text-sm text-slate-600 dark:text-slate-400">
-                Sistem menghitung kedekatan setiap kandidat ke solusi ideal positif & negatif untuk menghasilkan nilai preferensi V dan peringkat final.
+                Nilai dari seluruh aspek digunakan untuk menyusun urutan hasil seleksi.
               </p>
             </div>
           </div>
@@ -254,7 +254,7 @@ export default function LandingPage() {
 
       {/* Footer */}
       <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-5 text-center text-xs text-slate-500 dark:text-slate-400">
-        SPK Beasiswa — Metode Hybrid AHP–TOPSIS • Dataset Kaggle (CC0 Public Domain)
+        SPK Beasiswa — Sistem Seleksi Penerima Beasiswa
       </footer>
     </div>
   );
