@@ -41,7 +41,7 @@ export default function PageAHP() {
     resetAHP,
   } = useSPK();
 
-  const { matriks, jumlahKolom, matriksNorm, bobot, lambdaMax, CI, RI, CR, konsisten } = hasilAHP;
+  const { matriks, bobot, konsisten } = hasilAHP;
   const labelKriteria = kriteriaList.map(k => `${k.nama} (${k.kode})`);
 
   return (
@@ -100,11 +100,11 @@ export default function PageAHP() {
         </div>
       </div>
 
-      {/* STEP 1: Matriks perbandingan (INTERAKTIF) */}
+      {/* Matriks perbandingan (INTERAKTIF) */}
       <div className="bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-slate-800 shadow-sm p-5">
-        <h3 className="font-semibold text-gray-700 dark:text-slate-200 mb-1">Langkah 1 — Matriks Perbandingan Berpasangan</h3>
+        <h3 className="font-semibold text-gray-700 dark:text-slate-200 mb-1">Perbandingan Tingkat Kepentingan</h3>
         <p className="text-xs text-gray-500 dark:text-slate-400 mb-3">
-          Sel dengan dropdown biru dapat diubah (baris dibandingkan terhadap kolom).
+          Pilih tingkat kepentingan pada kolom berwarna biru.
         </p>
         <div className="overflow-auto">
           <table className="min-w-full text-sm border dark:border-slate-700 rounded-lg">
@@ -163,55 +163,18 @@ export default function PageAHP() {
                   })}
                 </tr>
               ))}
-              {/* Jumlah kolom */}
-              <tr className="bg-blue-50 dark:bg-blue-950/40 font-semibold">
-                <td className="px-3 py-2 border-t border-r dark:border-slate-700 text-blue-800 dark:text-blue-300">Jumlah Kolom</td>
-                {jumlahKolom.map((jk, j) => (
-                  <td key={j} className="px-3 py-2 border-t dark:border-slate-700 text-center font-mono text-blue-800 dark:text-blue-300">{jk.toFixed(4)}</td>
-                ))}
-              </tr>
             </tbody>
           </table>
         </div>
       </div>
 
-      {/* STEP 2: Matriks ternormalisasi */}
+      {/* Bobot kriteria */}
       <div className="bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-slate-800 shadow-sm p-5">
-        <h3 className="font-semibold text-gray-700 dark:text-slate-200 mb-1">Langkah 2 & 3 — Normalisasi & Bobot</h3>
-        <p className="text-xs text-gray-500 dark:text-slate-400 mb-3">
-          Normalisasi: bagi tiap elemen dengan jumlah kolomnya. Bobot = rata-rata tiap baris.
+        <h3 className="font-semibold text-gray-700 dark:text-slate-200 mb-1">Bobot Kriteria</h3>
+        <p className="text-xs text-gray-500 dark:text-slate-400 mb-4">
+          Persentase bobot menunjukkan tingkat pengaruh setiap kriteria.
         </p>
-        <div className="overflow-auto">
-          <table className="min-w-full text-sm border dark:border-slate-700 rounded-lg">
-            <thead className="bg-gray-50 dark:bg-slate-800">
-              <tr>
-                <th className="px-3 py-2 border-b border-r dark:border-slate-700 text-left">Kriteria</th>
-                {labelKriteria.map((l, j) => (
-                  <th key={j} className="px-3 py-2 border-b dark:border-slate-700 text-center">{l}</th>
-                ))}
-                <th className="px-3 py-2 border-b dark:border-slate-700 text-center bg-green-50 dark:bg-emerald-950/50 text-green-800 dark:text-emerald-300 font-bold">Bobot (w)</th>
-              </tr>
-            </thead>
-            <tbody>
-              {matriksNorm.map((row, i) => (
-                <tr key={i} className={i % 2 === 0 ? 'bg-white dark:bg-slate-900' : 'bg-gray-50 dark:bg-slate-800/40'}>
-                  <td className="px-3 py-2 border-b border-r dark:border-slate-700 font-semibold text-gray-700 dark:text-slate-200">{labelKriteria[i]}</td>
-                  {row.map((val, j) => (
-                    <td key={j} className={`px-3 py-2 border-b dark:border-slate-700 text-center font-mono ${i === j ? 'bg-blue-50 dark:bg-blue-950/30' : ''}`}>
-                      {val.toFixed(4)}
-                    </td>
-                  ))}
-                  <td className="px-3 py-2 border-b dark:border-slate-700 text-center bg-green-50 dark:bg-emerald-950/50 font-bold text-green-800 dark:text-emerald-300 font-mono">
-                    {bobot[i].toFixed(4)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Bar chart bobot */}
-        <div className="mt-4 space-y-3">
+        <div className="space-y-3">
           {labelKriteria.map((l, i) => (
             <div key={i} className="flex items-center gap-3">
               <span className="text-xs text-gray-600 dark:text-slate-400 w-40 shrink-0">{l}</span>
@@ -228,43 +191,22 @@ export default function PageAHP() {
         </div>
       </div>
 
-      {/* STEP 3: Uji konsistensi */}
+      {/* Pemeriksaan kesesuaian */}
       <div className="bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-slate-800 shadow-sm p-5">
-        <h3 className="font-semibold text-gray-700 dark:text-slate-200 mb-3">Langkah 4 — Uji Konsistensi</h3>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="text-center bg-gray-50 dark:bg-slate-800/70 rounded-lg p-4 border border-gray-200 dark:border-slate-700">
-            <p className="text-xs text-gray-500 dark:text-slate-400">λmax</p>
-            <p className="text-xl font-bold text-gray-800 dark:text-slate-100">{lambdaMax.toFixed(4)}</p>
-          </div>
-          <div className="text-center bg-gray-50 dark:bg-slate-800/70 rounded-lg p-4 border border-gray-200 dark:border-slate-700">
-            <p className="text-xs text-gray-500 dark:text-slate-400">CI = (λmax−n)/(n−1)</p>
-            <p className="text-xl font-bold text-gray-800 dark:text-slate-100">{CI.toFixed(4)}</p>
-          </div>
-          <div className="text-center bg-gray-50 dark:bg-slate-800/70 rounded-lg p-4 border border-gray-200 dark:border-slate-700">
-            <p className="text-xs text-gray-500 dark:text-slate-400">RI (n=4)</p>
-            <p className="text-xl font-bold text-gray-800 dark:text-slate-100">{RI.toFixed(2)}</p>
-          </div>
-          <div className={`text-center rounded-lg p-4 border-2 ${
-            konsisten
-              ? 'bg-green-50 border-green-400 dark:bg-emerald-950/40 dark:border-emerald-700'
-              : 'bg-red-50 border-red-400 dark:bg-red-950/40 dark:border-red-700'
-          }`}>
-            <p className="text-xs text-gray-600 dark:text-slate-400">CR = CI / RI</p>
-            <p className={`text-2xl font-bold ${konsisten ? 'text-green-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}`}>
-              {CR.toFixed(4)}
-            </p>
-            <p className={`text-xs font-semibold mt-1 ${konsisten ? 'text-green-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}`}>
-              {konsisten ? '✓ KONSISTEN (CR < 0,10)' : '✗ TIDAK KONSISTEN (CR ≥ 0,10)'}
-            </p>
-          </div>
-        </div>
-
-        <div className={`mt-4 border rounded-lg p-3 text-sm ${
+        <h3 className="font-semibold text-gray-700 dark:text-slate-200 mb-3">Pemeriksaan Kesesuaian Penilaian</h3>
+        <div className={`border rounded-lg p-4 ${
           konsisten
             ? 'bg-green-50 border-green-200 text-green-800 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-300'
             : 'bg-red-50 border-red-200 text-red-800 dark:bg-red-950/40 dark:border-red-800 dark:text-red-300'
         }`}>
-          <strong>Kesimpulan:</strong> CR = {CR.toFixed(4)} {konsisten ? '< 0,10 → Penilaian perbandingan berpasangan konsisten dan bobot dapat digunakan pada tahap TOPSIS.' : '≥ 0,10 → Penilaian kurang konsisten! Sesuaikan kembali nilai matriks perbandingan berpasangan di atas.'}
+          <p className="font-bold">
+            {konsisten ? 'Penilaian konsisten' : 'Penilaian belum konsisten'}
+          </p>
+          <p className="text-sm mt-1">
+            {konsisten
+              ? 'Perbandingan kriteria sudah sesuai untuk digunakan dalam proses peringkat.'
+              : 'Sesuaikan kembali tingkat kepentingan antar kriteria agar penilaian lebih konsisten.'}
+          </p>
         </div>
       </div>
 
