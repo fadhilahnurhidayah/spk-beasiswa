@@ -6,7 +6,6 @@ import {
   UserPlus,
   Scale,
   BarChart3,
-  Trophy,
   Users,
   CheckCircle2,
   ArrowRight,
@@ -15,15 +14,13 @@ import {
 import { useSPK } from '../context/SPKContext';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
-import { Badge, RankBadge } from '../components/ui';
 
 export default function LandingPage() {
-  const { data, hasilAHP, hasilTOPSIS } = useSPK();
+  const { data } = useSPK();
   const { isDark, toggleTheme } = useTheme();
-  const { isAuthenticated, isAdmin } = useAuth();
+  const { isAuthenticated } = useAuth();
 
   const jmlLayak = data.filter(d => d.kategori === 'LAYAK').length;
-  const top3 = hasilTOPSIS.hasilUrut.slice(0, 3);
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-200 flex flex-col">
@@ -87,24 +84,26 @@ export default function LandingPage() {
       {/* Hero Section */}
       <main className="flex-1">
         <section className="relative overflow-hidden border-b border-slate-200 dark:border-slate-800/80 bg-gradient-to-br from-blue-50 via-white to-indigo-50 dark:from-slate-900 dark:via-slate-950 dark:to-indigo-950/30">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 lg:py-24 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
-            <div className="space-y-6">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-100 dark:bg-blue-950/70 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-xs font-semibold">
+          <div className="absolute -top-24 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-blue-400/10 dark:bg-blue-500/10 blur-3xl" />
+          <div className="absolute -bottom-36 right-0 h-80 w-80 rounded-full bg-indigo-400/10 dark:bg-indigo-500/10 blur-3xl" />
+          <div className="relative mx-auto flex max-w-4xl flex-col items-center px-4 py-20 text-center sm:px-6 lg:py-28">
+            <div className="space-y-7">
+              <div className="mx-auto inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-100 dark:bg-blue-950/70 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-xs font-semibold">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Seleksi Objektif, Transparan & Real-Time</span>
               </div>
-              <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+              <h1 className="mx-auto max-w-4xl text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
                 Sistem Pendukung Keputusan{' '}
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400">
                   Penerima Beasiswa
                 </span>
               </h1>
-              <p className="text-slate-600 dark:text-slate-300 text-base sm:text-lg leading-relaxed max-w-xl">
+              <p className="mx-auto max-w-2xl text-slate-600 dark:text-slate-300 text-base sm:text-lg leading-relaxed">
                 Sistem membantu proses seleksi secara terstruktur berdasarkan IPK,
                 Penghasilan Orang Tua, Prestasi, dan Jumlah Tanggungan.
               </p>
 
-              <div className="flex flex-wrap gap-3 pt-2">
+              <div className="flex flex-wrap justify-center gap-3 pt-2">
                 <Link
                   to="/register"
                   className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-lg shadow-blue-600/25 transition"
@@ -122,52 +121,6 @@ export default function LandingPage() {
               </div>
             </div>
 
-            {/* Right Card: Transparansi Top 3 */}
-            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl p-6 space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h2 className="font-bold text-slate-900 dark:text-white text-base flex items-center gap-2">
-                    <Trophy className="w-4 h-4 text-amber-500" />
-                    <span>Transparansi Peringkat Teratas</span>
-                  </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    Hasil sementara peringkat seleksi
-                  </p>
-                </div>
-                {isAdmin && (
-                  <span className="text-xs font-mono px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-semibold">
-                    CR = {hasilAHP.CR.toFixed(4)}
-                  </span>
-                )}
-              </div>
-
-              <div className="space-y-3">
-                {top3.map((h, idx) => (
-                  <div
-                    key={h.id}
-                    className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <RankBadge rank={idx + 1} />
-                      <div className="min-w-0">
-                        <p className="font-semibold text-sm text-slate-900 dark:text-white truncate">
-                          {h.nama}
-                        </p>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">
-                          IPK {h.ipk.toFixed(2)} • Prestasi {h.prestasi}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="text-right shrink-0">
-                      <p className="font-mono font-bold text-sm text-blue-600 dark:text-blue-400">
-                        V = {h.v.toFixed(4)}
-                      </p>
-                      <Badge kategori={h.kategori} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
           </div>
         </section>
 
